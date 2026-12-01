@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="header"><h1>Login</h1></header>
+<div class="auth-container">
+<h2>Masuk</h2>
+<div class="form-group"><label>Username / Email</label><input id="login-id" class="form-input" placeholder="username atau email"></div>
+<div class="form-group"><label>Password</label><input id="password" class="form-input" type="password"></div>
+<button class="btn-submit" onclick="login()">Masuk</button>
+<p style="text-align:center;margin-top:1rem;font-size:.9rem;">Belum punya akun? <a href="/register.html" style="color:var(--primary);font-weight:700;">Daftar</a></p>
+</div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+function login(){
+  var id=document.getElementById("login-id").value.trim();
+  var p=document.getElementById("password").value;
+  if(!id||!p){Toast.warn("Isi username & password");return;}
+  API.post("/api/auth/login",{username:id,email:id,password:p}).then(function(d){
+    if(!d.token){Toast.err("Token tidak diterima");return;}
+    localStorage.setItem("token",d.token);
+    localStorage.setItem("username",d.user?d.user.username:id);
+    Toast.ok("Login berhasil");
+    setTimeout(function(){location.href="/profile.html";},800);
+  }).catch(function(e){Toast.err("Login gagal: "+e.message);});
+}
+</script></body></html>
