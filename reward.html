@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koin & Reward - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="header"><h1>Koin</h1><div class="coin-badge">🪙 <span id="user-coins">0</span></div></header>
+<div class="banner" style="margin-top:1rem;"><h2>Saldo Koin</h2><p style="font-size:2rem;font-weight:800;margin:.5rem 0;" id="big-coins">0</p><button onclick="showWithdraw()">Tarik ke DANA/OVO</button></div>
+<div class="section"><div class="section-title">Riwayat</div>
+<div class="menu-list" id="history"><p style="text-align:center;color:#888;padding:1rem;">Memuat...</p></div></div>
+<div id="withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
+<div style="background:#fff;padding:1.5rem;border-radius:12px;max-width:400px;width:90%;">
+<h3 style="margin-bottom:1rem;">Tarik Koin</h3>
+<label>Jumlah (koin)</label><input id="wd-amount" type="number" class="form-input" style="margin-bottom:.75rem;">
+<label>Metode</label><select id="wd-method" class="form-input" style="margin-bottom:.75rem;"><option>DANA</option><option>OVO</option><option>GoPay</option></select>
+<label>No. HP / Rekening</label><input id="wd-account" class="form-input" style="margin-bottom:1rem;">
+<div style="display:flex;gap:.5rem;"><button onclick="submitWithdraw()" class="btn-submit" style="flex:1;">Kirim</button><button onclick="hideWithdraw()" class="btn-submit" style="flex:1;background:#999;">Batal</button></div>
+</div></div>
+<div class="bottom-nav"><a href="/">🏠<br>Beranda</a><a href="/novels.html">📚<br>Novel</a><a href="/reward.html" class="active">💰<br>Koin</a><a href="/profile.html">👤<br>Akun</a></div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+var token=localStorage.getItem("token");
+if(token)loadBalance();
+function loadBalance(){
+  API.get("/api/user/balance").then(function(d){var c=d.coins||d.balance||0;document.getElementById("big-coins").innerText=c;document.getElementById("user-coins").innerText=c;}).catch(function(){});
+  API.get("/api/user/history").then(function(d){
+    var h=d.history||[];
+    if(!h.length){document.getElementById("history").innerHTML="<p style='text-align:center;color:#888;padding:1rem;'>Belum ada riwayat</p>";return;}
+    var html="";h.forEach(function(x){html+="<div class='menu-item'><span>"+(x.type||"Transaksi")+"</span><span>"+(x.amount>0?"+":"")+x.amount+" 🪙</span></div>";});
+    document.getElementById("history").innerHTML=html;
+  }).catch(function(){});
+}
+function showWithdraw(){document.getElementById("withdraw-modal").style.display="flex";}
+function hideWithdraw(){document.getElementById("withdraw-modal").style.display="none";}
+function submitWithdraw(){
+  var a=parseInt(document.getElementById("wd-amount").value);
+  var m=document.getElementById("wd-method").value;
+  var acc=document.getElementById("wd-account").value.trim();
+  if(!a||a<1000){Toast.warn("Minimal 1000 koin");return;}
+  if(!acc){Toast.warn("Isi nomor rekening");return;}
+  API.post("/api/user/withdraw",{amount:a,method:m,account:acc}).then(function(){
+    Toast.ok("Permintaan withdraw dikirim");hideWithdraw();
+  }).catch(function(e){Toast.err("Gagal: "+e.message);});
+}
+</script></body></html>
