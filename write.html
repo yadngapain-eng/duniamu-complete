@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tulis - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.form-container{padding:1.5rem;max-width:600px;margin:0 auto;}
+.form-container h2{font-size:1.3rem;font-weight:800;margin-bottom:1.5rem;text-align:center;}
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:.9rem;font-weight:700;margin-bottom:6px;}
+.form-control{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:1rem;font-family:inherit;box-sizing:border-box;}
+.form-control:focus{outline:none;border-color:var(--primary);}
+textarea.form-control{height:200px;resize:vertical;}
+.btn-publish{background:var(--primary);color:#fff;padding:15px;border:none;border-radius:8px;font-size:1.1rem;font-weight:800;width:100%;cursor:pointer;margin-top:10px;}
+</style></head><body>
+<header class="header"><h1 onclick="history.back()">← Kembali</h1></header>
+<div class="form-container" id="form-area"><p style="text-align:center;">Memuat...</p></div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+var token=localStorage.getItem("token");
+if(!token){alert("Login dulu!");location.href="/login.html";}
+var url=new URLSearchParams(location.search);
+var novelId=url.get("id");
+var novelTitle=url.get("title")||"";
+var isChapterMode=!!novelId;
+if(isChapterMode){
+  document.getElementById("form-area").innerHTML="<h2>Tulis Bab Baru</h2>"
+    +"<p style='text-align:center;color:#666;margin-bottom:1.5rem;'>Novel: <b>"+novelTitle+"</b></p>"
+    +"<div class='form-group'><label>Judul Bab</label><input type='text' id='chap-title' class='form-control' placeholder='Bab 1 - Awal Mula'></div>"
+    +"<div class='form-group'><label>Isi Cerita</label><textarea id='chap-content' class='form-control' placeholder='Tulis ceritamu...'></textarea></div>"
+    +"<button class='btn-publish' onclick='simpanBab()'>Publikasikan Bab</button>";
+}else{
+  document.getElementById("form-area").innerHTML="<h2>Buat Novel Baru</h2>"
+    +"<div class='form-group'><label>Judul Novel</label><input type='text' id='novel-title' class='form-control' placeholder='Judul menarik'></div>"
+    +"<div class='form-group'><label>Kategori</label><select id='novel-cat' class='form-control'><option>Horor</option><option>Thriller</option><option>Misteri</option><option>Urban Legend</option><option>Romance</option><option>Fantasi</option><option>Drama</option></select></div>"
+    +"<div class='form-group'><label>Sinopsis</label><textarea id='novel-syn' class='form-control' placeholder='Garis besar cerita...'></textarea></div>"
+    +"<div class='form-group'><label>URL Cover (opsional)</label><input type='text' id='novel-cover' class='form-control' placeholder='https://...'></div>"
+    +"<button class='btn-publish' onclick='buatNovel()'>Buat Novel</button>";
+}
+function buatNovel(){
+  var t=document.getElementById("novel-title").value.trim();
+  var c=document.getElementById("novel-cat").value;
+  var s=document.getElementById("novel-syn").value.trim();
+  var co=document.getElementById("novel-cover").value.trim();
+  if(!t){Toast.warn("Judul wajib");return;}
+  API.post("/api/creator/novel",{title:t,category:c,synopsis:s,cover:co}).then(function(d){
+    Toast.ok("Novel dibuat!");
+    setTimeout(function(){location.href="/write.html?id="+d.id+"&title="+encodeURIComponent(t);},800);
+  }).catch(function(e){Toast.err("Gagal: "+e.message);});
+}
+function simpanBab(){
+  var t=document.getElementById("chap-title").value.trim();
+  var c=document.getElementById("chap-content").value.trim();
+  if(!t||!c){Toast.warn("Judul & isi wajib");return;}
+  API.post("/api/creator/chapter",{novel_id:novelId,title:t,content:c}).then(function(){
+    Toast.ok("Bab ditambahkan!");
+    setTimeout(function(){location.href="/creator.html";},800);
+  }).catch(function(e){Toast.err("Gagal: "+e.message);});
+}
+</script></body></html>
