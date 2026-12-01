@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profil - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="header"><h1>Profil</h1><div class="coin-badge">🪙 <span id="user-coins">0</span></div></header>
+<div class="profile-header"><div class="avatar" id="avatar">👤</div>
+<h2 id="username" style="font-weight:800;">Guest</h2>
+<p style="color:#666;font-size:.9rem;">Selamat membaca!</p></div>
+<div id="menu-area"><p style="text-align:center;color:#888;padding:2rem;">Cek status login...</p></div>
+<div class="bottom-nav"><a href="/">🏠<br>Beranda</a><a href="/novels.html">📚<br>Novel</a><a href="/reward.html">💰<br>Koin</a><a href="/profile.html" class="active">👤<br>Akun</a></div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+var token=localStorage.getItem("token");
+var uname=localStorage.getItem("username")||"Guest";
+document.getElementById("username").innerText=uname;
+if(!token){
+  document.getElementById("menu-area").innerHTML="<div class='menu-list'><a href='/login.html'><div class='menu-item'>🔑 Login <span>→</span></div></a><a href='/register.html'><div class='menu-item'>📝 Daftar <span>→</span></div></a></div>";
+}else{
+  var html="<div class='menu-list'>";
+  html+="<a href='/creator.html'><div class='menu-item'>✍️ Ruang Kreator <span>→</span></div></a>";
+  html+="<a href='/admin.html' id='admin-link' style='display:none'><div class='menu-item'>🛡️ Admin Panel <span>→</span></div></a>";
+  html+="<div class='menu-item' onclick='logout()' style='cursor:pointer;color:#ef4444'>🚪 Logout <span>→</span></div>";
+  html+="</div>";
+  document.getElementById("menu-area").innerHTML=html;
+  API.get("/api/user/me").then(function(d){
+    if(d.user&&d.user.is_admin)document.getElementById("admin-link").style.display="block";
+  }).catch(function(){});
+}
+function logout(){if(confirm("Yakin logout?")){localStorage.removeItem("token");localStorage.removeItem("username");location.href="/";}}
+</script></body></html>
