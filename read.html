@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baca Novel - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{background:#fafafa;transition:background .3s,color .3s;}
+body.dark{background:#0f0f14;color:#e0e0e0;}
+body.dark .header{background:linear-gradient(to bottom,#1a1a2e,#0f0f14);}
+body.dark .menu-list,.reader-card{background:#1a1a2e;color:#e0e0e0;}
+.reader-card{max-width:720px;margin:1rem auto;background:#fff;padding:1.5rem;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+.reader-title{font-size:1.4rem;font-weight:800;margin-bottom:.5rem;}
+.reader-meta{font-size:.8rem;color:#888;margin-bottom:1rem;}
+.reader-content{font-size:1.05rem;line-height:1.9;white-space:pre-wrap;}
+body.dark .reader-content{color:#d0d0d0;}
+.reader-tools{position:fixed;bottom:70px;right:1rem;display:flex;flex-direction:column;gap:8px;}
+.reader-tools button{width:44px;height:44px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 12px rgba(255,94,58,.4);}
+.reader-tools button:active{transform:scale(.9);}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--primary);width:0;z-index:999;transition:width .1s;}
+</style></head><body>
+<div class="progress-bar" id="progress"></div>
+<header class="header"><h1 onclick="location.href='/'">← Baca</h1>
+<div class="coin-badge" id="coin-badge">🪙 <span id="user-coins">0</span></div></header>
+<div id="reader-area"><p style="text-align:center;padding:3rem;color:#888;">Memuat...</p></div>
+<div class="reader-tools">
+<button onclick="toggleDark()" title="Dark mode">🌓</button>
+<button onclick="fontSize(+1)" title="Perbesar">A+</button>
+<button onclick="fontSize(-1)" title="Perkecil">A-</button>
+<button onclick="bookmark()" title="Bookmark">🔖</button>
+</div>
+<div class="bottom-nav"><a href="/" >🏠<br>Beranda</a><a href="/novels.html">📚<br>Novel</a><a href="/reward.html">💰<br>Koin</a><a href="/profile.html">👤<br>Akun</a></div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+var url=new URLSearchParams(location.search);var novelId=url.get("id");var chapId=url.get("ch");
+if(!novelId){document.getElementById("reader-area").innerHTML="<p style='text-align:center;padding:3rem'>Novel tidak ditemukan</p>";}
+else{loadNovel();}
+function loadNovel(){
+  API.get("/api/novels/"+novelId).then(function(d){
+    var n=d.novel||d;
+    var html="<div class='reader-card'><div class='reader-title'>"+n.title+"</div><div class='reader-meta'>👤 "+(n.author||"-")+" • 🏷️ "+(n.category||"-")+"</div>";
+    if(n.synopsis)html+="<p style='font-size:.9rem;color:#666;margin-bottom:1rem'>"+n.synopsis+"</p>";
+    html+="</div>";
+    (n.chapters||[]).forEach(function(c){
+      html+="<div class='reader-card' id='ch-"+c.id+"'><div class='reader-title'>"+c.title+"</div><div class='reader-content'>"+(c.content||"")+"</div></div>";
+    });
+    document.getElementById("reader-area").innerHTML=html;
+    if(chapId){setTimeout(function(){var el=document.getElementById("ch-"+chapId);if(el)el.scrollIntoView({behavior:"smooth"});},300);}
+    window.addEventListener("scroll",updateProgress);
+  }).catch(function(e){
+    document.getElementById("reader-area").innerHTML="<div class='reader-card'><p>Gagal memuat: "+e.message+"</p><p style='font-size:.85rem;color:#888;margin-top:.5rem'>Kemungkinan endpoint /api/novels/"+novelId+" belum tersedia di Worker duniamu-api.</p></div>";
+  });
+}
+function updateProgress(){var h=document.documentElement;var p=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100;document.getElementById("progress").style.width=p+"%";}
+function toggleDark(){document.body.classList.toggle("dark");localStorage.setItem("dark",document.body.classList.contains("dark")?"1":"0");}
+if(localStorage.getItem("dark")==="1")document.body.classList.add("dark");
+var fs=parseInt(localStorage.getItem("fs")||"16");
+function fontSize(d){fs=Math.max(12,Math.min(24,fs+d));localStorage.setItem("fs",fs);document.querySelectorAll(".reader-content").forEach(function(el){el.style.fontSize=fs+"px";});}
+function bookmark(){var b=JSON.parse(localStorage.getItem("bookmarks")||"[]");if(!b.includes(novelId)){b.push(novelId);localStorage.setItem("bookmarks",JSON.stringify(b));Toast.ok("Ditambahkan ke bookmark");}else{Toast.info("Sudah ada di bookmark");}}
+</script></body></html>
