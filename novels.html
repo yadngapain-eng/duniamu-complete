@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semua Novel - Duniamu</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="header"><h1>Semua Novel</h1>
+<div class="coin-badge">🪙 <span id="user-coins">0</span></div></header>
+<div style="padding:1rem 1.5rem;"><input id="search" placeholder="Cari judul..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;"></div>
+<div class="section"><div class="novel-grid" id="list"><p style="grid-column:span 2;text-align:center;padding:2rem;">Memuat...</p></div></div>
+<div class="bottom-nav"><a href="/">🏠<br>Beranda</a><a href="/novels.html" class="active">📚<br>Novel</a><a href="/reward.html">💰<br>Koin</a><a href="/profile.html">👤<br>Akun</a></div>
+<script src="/assets/toast.js"></script>
+<script src="/assets/api.js"></script>
+<script>
+var ALL=[];
+API.get("/api/novels").then(function(d){
+  ALL=d.novels||[];render();
+}).catch(function(e){
+  document.getElementById("list").innerHTML="<p style='grid-column:span 2;text-align:center;color:#888'>Gagal: "+e.message+"</p>";
+});
+function render(){
+  var q=(document.getElementById("search").value||"").toLowerCase();
+  var list=ALL.filter(function(n){return !q||(n.title||"").toLowerCase().includes(q);});
+  if(!list.length){document.getElementById("list").innerHTML="<p style='grid-column:span 2;text-align:center;padding:2rem;color:#888'>Tidak ada novel</p>";return;}
+  var html="";
+  list.forEach(function(n){
+    var cover=n.cover||"";var isUrl=cover.startsWith("http");
+    var bg=isUrl?"background-image:url('"+cover+"');background-size:cover;background-position:center;":"";
+    var icon=isUrl?"":(cover||"📖");
+    html+="<div class='novel-card' onclick='location.href="/read.html?id="+n.id+""'><div class='novel-cover' style='"+bg+"display:flex;align-items:center;justify-content:center;font-size:4rem;'>"+icon+"</div><div class='novel-info'><h3>"+n.title+"</h3><p>👤 "+(n.author||"-")+" • 🏷️ "+(n.category||"-")+"</p></div></div>";
+  });
+  document.getElementById("list").innerHTML=html;
+}
+document.getElementById("search").addEventListener("input",render);
+</script></body></html>
